@@ -11,6 +11,23 @@ $uri = '/' . ltrim(str_replace('\\', '/', $uri), '/');
 
 if (str_contains($uri, '..')) { http_response_code(400); echo 'Bad request'; return true; }
 
+// ---- ทำงานได้ 2 แบบ: (1) เสิร์ฟผ่าน PHP Web Server ที่ /Dashboard/...  (2) เสิร์ฟเป็นรากของตัวเอง (launcher 1.5: พอร์ต 8082)
+// ถ้า URL ขึ้นต้นด้วย /Dashboard จะตัดส่วนนำหน้าออกเพื่อหาเส้นทาง แล้วเติมกลับให้ลิงก์ทุกอันในหน้าเว็บ
+$prefix = '';
+if (preg_match('#^/Dashboard(?=/|$)#i', $uri, $pm)) {
+    $prefix = $pm[0];
+    $uri = substr($uri, strlen($prefix));
+    $uri = $uri === '' || $uri === false ? '/' : $uri;
+}
+define('FS_BASE_PATH', $prefix);
+if ($prefix !== '') {
+    $skip = preg_quote(ltrim($prefix, '/'), '#');
+    ob_start(static function (string $html) use ($prefix, $skip): string {
+        // href="/x"  src="/x"  action="/x"  fetch('/x')  location.href='/x'  →  ใส่ prefix (ข้ามลิงก์ที่มี prefix แล้ว และ //host)
+        return (string)preg_replace('#((?:href|src|action)=|fetch\(|location\.href=)(["\'])/(?!/|' . $skip . '(?:[/"\'?\#]))#i', '$1$2' . $prefix . '/', $html);
+    });
+}
+
 require_once __DIR__ . '/app/dashboard.php';
 require_once __DIR__ . '/app/connections.php';
 require_once __DIR__ . '/app/update.php';

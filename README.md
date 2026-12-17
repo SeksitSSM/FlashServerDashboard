@@ -5,8 +5,8 @@
 **แดชบอร์ดจัดการโปรเจกต์เว็บสำหรับห้องเรียน · พกไปได้ทั้งแฟลชไดรฟ์ · ไม่ต้องติดตั้งอะไรในเครื่อง**
 **A classroom web-project dashboard · runs from a flash drive · nothing to install on the PC**
 
-![Version](https://img.shields.io/badge/dashboard-2.0.0-2563eb?style=for-the-badge)
-![Launcher](https://img.shields.io/badge/FlashServer.exe-%E2%89%A5%201.5.0-16a34a?style=for-the-badge)
+![Version](https://img.shields.io/badge/dashboard-2.1.0-2563eb?style=for-the-badge)
+![Launcher](https://img.shields.io/badge/FlashServer-%E2%89%A5%201.5.0-16a34a?style=for-the-badge)
 ![PHP](https://img.shields.io/badge/PHP-8.x-777bb4?style=for-the-badge&logo=php&logoColor=white)
 ![Offline](https://img.shields.io/badge/works-offline-f59e0b?style=for-the-badge)
 
@@ -62,22 +62,31 @@
                                          └──────────────────────────────────┘
 ```
 
-เมื่อเปิด `FlashServer.exe` จะมี 4 Service ทำงานคู่กัน:
+เมื่อเปิด FlashServer จะมี 3 ส่วนทำงานคู่กัน:
 
 | พอร์ต | Service | หน้าที่ |
 |---|---|---|
 | `8080` | 🎛️ Control Panel | เริ่ม/หยุด Service, ดาวน์โหลดเครื่องมือ, ติดตั้ง Add-on |
-| `8081` | 🐘 PHP Web Server | เสิร์ฟงานนักเรียนในโฟลเดอร์ `www` |
+| `8081` | 🐘 PHP Web Server | เสิร์ฟงานนักเรียนในโฟลเดอร์ `www` **และ 📊 Dashboard (repo นี้) ที่ `/Dashboard`** ✨ |
 | `3307` | 🐬 MariaDB | ฐานข้อมูล MySQL (ไม่บังคับ) |
-| `8082` | 📊 **Dashboard** | repo นี้ ✨ |
+
+> 📌 โฟลเดอร์งานของนักเรียนที่ตั้งชื่อว่า `Dashboard` จะถูกบังด้วยตัว Dashboard — ให้ตั้งชื่ออื่น
 
 ## 🚀 เริ่มใช้งานเร็ว ๆ
 
-1. 💾 วาง `FlashServer.exe` ไว้ในโฟลเดอร์บนแฟลชไดรฟ์ แล้วดับเบิลคลิก (หน้าต่างสีดำต้องเปิดค้างไว้ระหว่างใช้งาน)
+1. 💾 วางโฟลเดอร์ FlashServer ไว้บนแฟลชไดรฟ์ แล้วเปิดตามระบบปฏิบัติการ (หน้าต่างสีดำต้องเปิดค้างไว้ระหว่างใช้งาน):
+
+   | ระบบ | ไฟล์ที่เปิด | วิธีเปิด |
+   |---|---|---|
+   | 🪟 Windows | `FlashServer.exe` | ดับเบิลคลิก |
+   | 🍎 macOS | `FlashServer.command` | ดับเบิลคลิก (ครั้งแรกคลิกขวา → Open) |
+   | 🐧 Linux | `FlashServer.sh` | เปิด Terminal แล้วพิมพ์ `./FlashServer.sh` |
+
+   > macOS/Linux ต้องมี PHP ติดตั้งในเครื่อง (เช่น `brew install php` / `apt install php-cli php-sqlite3`)
 2. 🌐 เบราว์เซอร์จะเปิด **Control Panel** (`http://127.0.0.1:8080`)
 3. ⬇️ กดดาวน์โหลด **PHP** (และ MariaDB / phpMyAdmin ถ้าต้องการ) — ครั้งแรกเท่านั้น
 4. ▶️ กด **เริ่มทำงาน** — ตัว Dashboard จะถูก **ดาวน์โหลดจาก repo นี้อัตโนมัติ** ลงโฟลเดอร์ `dashboard/`
-5. 📊 กด **เปิด Dashboard** (`http://127.0.0.1:8082`)
+5. 📊 กด **เปิด Dashboard** (จะเปิด `http://127.0.0.1:8081/Dashboard/`)
 6. 🧑‍💻 สร้างโฟลเดอร์โปรเจกต์ใน `www/` เช่น `www/shop/index.php` แล้วเปิดที่ `http://127.0.0.1:8081/shop/`
 
 > 📝 อยากให้ Dashboard รู้ชื่อโปรเจกต์ ความคืบหน้า และผู้จัดทำ? ใส่ไฟล์ `project.json` ในโฟลเดอร์โปรเจกต์:
@@ -170,6 +179,7 @@ $token = fs_custom('LINE_NOTIFY_TOKEN');
 - ⛔ **ห้าม** ใส่ Supabase `service_role` / `sb_secret_…` หรือไฟล์ Firebase **service account (JSON)** — ระบบจะปฏิเสธเมื่อตรวจพบ
 - 🛡️ ความปลอดภัยจริงของข้อมูลอยู่ที่ **RLS** ของ Supabase และ **Security Rules** ของ Firebase ไม่ใช่การซ่อน key
 - 💾 อย่าคัดลอกโฟลเดอร์ `data/` ให้เพื่อน/ส่งออกนอกห้องเรียน เพราะมี key อยู่ข้างใน
+- 🧑‍💻 Dashboard อยู่ origin เดียวกับงานนักเรียน (`:8081`) — โค้ด PHP ของนักเรียนอ่าน `data/connections.json` ได้อยู่แล้วตามธรรมชาติ จึงอย่าเก็บ key ที่ไม่อยากให้ผู้ใช้เครื่องนี้เห็น
 - 🏠 เซิร์ฟเวอร์ผูกกับ `127.0.0.1` เท่านั้น (เครื่องอื่นในเครือข่ายเข้าไม่ได้) และ Control Panel ปฏิเสธคำขอที่มาจากเว็บไซต์อื่น
 - 🔒 หน้าตั้งค่าบันทึกเฉพาะคำขอจากหน้า Dashboard เอง (ตรวจ `Origin`)
 
@@ -207,7 +217,6 @@ FlashServerDashboard/
 | `Repo` | `SeksitSSM/FlashServerDashboard` | repo ต้นทาง (`owner/repo`) |
 | `Branch` | `main` | branch ที่ใช้ |
 | `Dir` | `dashboard` | โฟลเดอร์ติดตั้งบนแฟลชไดรฟ์ |
-| `Port` | `8082` | พอร์ตของ Dashboard |
 | `RawBase` | `https://raw.githubusercontent.com` | ที่อยู่ไฟล์ดิบ (ใช้ชี้ไปเซิร์ฟเวอร์กระจกของโรงเรียนได้) |
 
 ## 🩹 แก้ปัญหาที่พบบ่อย
@@ -270,22 +279,31 @@ FlashServerDashboard/
                                           └───────────────────────────────────┘
 ```
 
-Starting `FlashServer.exe` runs four services side by side:
+Starting FlashServer runs three parts side by side:
 
 | Port | Service | Role |
 |---|---|---|
 | `8080` | 🎛️ Control Panel | Start/stop services, download tools, install add-ons |
-| `8081` | 🐘 PHP Web Server | Serves student work from `www` |
+| `8081` | 🐘 PHP Web Server | Serves student work from `www` **and the 📊 Dashboard (this repo) at `/Dashboard`** ✨ |
 | `3307` | 🐬 MariaDB | MySQL database (optional) |
-| `8082` | 📊 **Dashboard** | This repo ✨ |
+
+> 📌 A student folder named `Dashboard` would be shadowed by the Dashboard — pick another name.
 
 ## 🚀 Quick start
 
-1. 💾 Put `FlashServer.exe` in a folder on the flash drive and double-click it (keep the black console window open while working).
+1. 💾 Put the FlashServer folder on the flash drive and start it for your OS (keep the black console window open while working):
+
+   | OS | File to open | How |
+   |---|---|---|
+   | 🪟 Windows | `FlashServer.exe` | Double-click |
+   | 🍎 macOS | `FlashServer.command` | Double-click (first time: right-click → Open) |
+   | 🐧 Linux | `FlashServer.sh` | Open a terminal and run `./FlashServer.sh` |
+
+   > macOS/Linux need PHP installed on the machine (e.g. `brew install php` / `apt install php-cli php-sqlite3`)
 2. 🌐 The browser opens the **Control Panel** (`http://127.0.0.1:8080`).
 3. ⬇️ Download **PHP** (plus MariaDB / phpMyAdmin if you want them) — first time only.
 4. ▶️ Click **Start** — the Dashboard is **downloaded automatically from this repo** into `dashboard/`.
-5. 📊 Click **Open Dashboard** (`http://127.0.0.1:8082`).
+5. 📊 Click **Open Dashboard** (opens `http://127.0.0.1:8081/Dashboard/`).
 6. 🧑‍💻 Create a project folder in `www/`, e.g. `www/shop/index.php`, and open `http://127.0.0.1:8081/shop/`.
 
 > 📝 Want the Dashboard to show a project's title, progress and owner? Add a `project.json` to the project folder:
@@ -378,6 +396,7 @@ Workflow: 1️⃣ create a project on Supabase/Firebase → 2️⃣ paste the **
 - ⛔ **Never** enter a Supabase `service_role` / `sb_secret_…` key or a Firebase **service-account JSON** — the Dashboard rejects them when detected
 - 🛡️ Real data protection comes from Supabase **RLS** and Firebase **Security Rules**, not from hiding keys
 - 💾 Don't copy the `data/` folder to friends or take it out of the classroom — it contains your keys
+- 🧑‍💻 The Dashboard shares an origin with student work (`:8081`) — student PHP can read `data/connections.json` anyway, so don't store keys you don't want users of this machine to see
 - 🏠 Servers bind to `127.0.0.1` only (other machines on the network cannot reach them), and the Control Panel rejects requests coming from other websites
 - 🔒 The settings page only accepts requests from the Dashboard itself (`Origin` check)
 
@@ -415,7 +434,6 @@ Settings on the `FlashServer.exe` side (`launcher.ini`, `[dashboard]` section):
 | `Repo` | `SeksitSSM/FlashServerDashboard` | Source repo (`owner/repo`) |
 | `Branch` | `main` | Branch to use |
 | `Dir` | `dashboard` | Install folder on the flash drive |
-| `Port` | `8082` | Dashboard port |
 | `RawBase` | `https://raw.githubusercontent.com` | Raw-file host (point it at a school mirror if needed) |
 
 ## 🩹 Troubleshooting

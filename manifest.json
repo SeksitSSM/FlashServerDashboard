@@ -1,6 +1,6 @@
 {
     "name": "FlashServer Dashboard",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "released": "2026-12-17",
     "min_launcher": "1.5.0",
     "repo": "SeksitSSM/FlashServerDashboard",
@@ -53,8 +53,8 @@
         },
         {
             "path": "index.php",
-            "sha256": "77207f8910a24d19fe9725c7ce66fd1b25b74817514a1b029a6eb175abcb10e2",
-            "size": 1665
+            "sha256": "2a12c10ff8c60cf9aa5faef277f4a2ef0823d59b1971505c342cf042f3bf1b34",
+            "size": 2886
         },
         {
             "path": "templates/fs_connect.php",
