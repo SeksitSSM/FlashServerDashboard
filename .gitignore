@@ -1,0 +1,17 @@
+# ห้ามขึ้น GitHub: key / ฐานข้อมูล / ไฟล์ชั่วคราว  (repo นี้เป็น public)
+data/
+tmp/
+www/
+runtime/
+connections.json
+fs_connect.php.local
+*.sqlite
+*.sqlite3
+*.db
+.env
+.env.*
+*.pem
+*service-account*.json
+*serviceAccount*.json
+Thumbs.db
+.DS_Store

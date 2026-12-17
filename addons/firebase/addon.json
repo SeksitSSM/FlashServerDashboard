@@ -1,0 +1,7 @@
+{
+  "title": "Firebase",
+  "version": "1.0.0",
+  "description": "ตัวอย่างโปรเจกต์เชื่อม Firebase (Web SDK + Realtime Database REST)",
+  "target": "www/addon-firebase",
+  "enable_ext": []
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Supabase",
+  "version": "1.0.0",
+  "description": "ตัวอย่างโปรเจกต์เชื่อม Supabase (REST) + เปิด pdo_pgsql สำหรับต่อ PostgreSQL ตรง",
+  "target": "www/addon-supabase",
+  "enable_ext": ["pdo_pgsql", "pgsql"]
+}

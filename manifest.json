@@ -1,0 +1,108 @@
+{
+    "name": "FlashServer Dashboard",
+    "version": "2.0.0",
+    "released": "2026-12-17",
+    "min_launcher": "1.5.0",
+    "repo": "SeksitSSM/FlashServerDashboard",
+    "notes": "หน้าการเชื่อมต่อ (SQLite/MySQL/Supabase/Firebase) และระบบอัปเดตจาก GitHub",
+    "files": [
+        {
+            "path": "app/connections.php",
+            "sha256": "e469a494ca75963a72d24b568db162101fa4ca9fa76cfc5af0388a561e90f69c",
+            "size": 25340
+        },
+        {
+            "path": "app/dashboard.php",
+            "sha256": "f4086332179ddd6bec3cbc2b254130734cc816d488bcef4f93dc848ca38027c5",
+            "size": 3683
+        },
+        {
+            "path": "app/lib.php",
+            "sha256": "91c340849f2fbb6cae68694018865e15917d8a9ec62d9c7d004b99876d937d2e",
+            "size": 44031
+        },
+        {
+            "path": "app/update.php",
+            "sha256": "e5f992426ba44516a2a3f63148df7f9bd964906610dac4faeb6cf685f7bf1b8b",
+            "size": 7915
+        },
+        {
+            "path": "app/view.php",
+            "sha256": "4c19ed6d7ba110bfbe3107967cfd5006b4571040b1017a815dcdb436bafb2423",
+            "size": 49958
+        },
+        {
+            "path": "assets/app.js",
+            "sha256": "89c0f71cbec2fd65546cb125ea6b5c328084a39a46e184b624e25cf44a814cf2",
+            "size": 10444
+        },
+        {
+            "path": "assets/chart.LICENSE.md",
+            "sha256": "41a84aa2caba645f966a18d9c2056b73e6d3a81d80bc0046bc0011a2634d4cce",
+            "size": 1093
+        },
+        {
+            "path": "assets/chart.umd.js",
+            "sha256": "2812cb8825fdc57469eb2f7bb055e9429244e599920511ee477e828499b632cb",
+            "size": 205615
+        },
+        {
+            "path": "assets/dashboard.css",
+            "sha256": "7af20a52f40419130ef24e52710b65640d26462b48e40013eddf35dd363b9a1b",
+            "size": 13296
+        },
+        {
+            "path": "index.php",
+            "sha256": "77207f8910a24d19fe9725c7ce66fd1b25b74817514a1b029a6eb175abcb10e2",
+            "size": 1665
+        },
+        {
+            "path": "templates/fs_connect.php",
+            "sha256": "b07d8e20f2fa1d9cb6eac5629b54edd506af1435e49d1b8cf943420e07846620",
+            "size": 8698
+        }
+    ],
+    "addons": {
+        "firebase": {
+            "title": "Firebase",
+            "version": "1.0.0",
+            "description": "ตัวอย่างโปรเจกต์เชื่อม Firebase (Web SDK + Realtime Database REST)",
+            "target": "www/addon-firebase",
+            "enable_ext": [],
+            "files": [
+                {
+                    "path": "addons/firebase/index.php",
+                    "sha256": "491f7fca6601eec5a5cc12c9bc243e8cc3365d563258d38b0f418149f854a67d",
+                    "size": 2011
+                },
+                {
+                    "path": "addons/firebase/project.json",
+                    "sha256": "9dd832d76df64d0660b9087ab8a43052dd3187ed22f1dc324ebd51e7304d6978",
+                    "size": 225
+                }
+            ]
+        },
+        "supabase": {
+            "title": "Supabase",
+            "version": "1.0.0",
+            "description": "ตัวอย่างโปรเจกต์เชื่อม Supabase (REST) + เปิด pdo_pgsql สำหรับต่อ PostgreSQL ตรง",
+            "target": "www/addon-supabase",
+            "enable_ext": [
+                "pdo_pgsql",
+                "pgsql"
+            ],
+            "files": [
+                {
+                    "path": "addons/supabase/index.php",
+                    "sha256": "a82dc8007320305a42f8fcb292d6883df8c37647cc4df7299cf068dbe96539ca",
+                    "size": 1763
+                },
+                {
+                    "path": "addons/supabase/project.json",
+                    "sha256": "8963b17ddadc874c6aece6b40581eba0ef67d7de52c35ea9e250d4932fccc9f3",
+                    "size": 225
+                }
+            ]
+        }
+    }
+}
