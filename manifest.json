@@ -1,10 +1,10 @@
 {
     "name": "FlashServer Dashboard",
-    "version": "2.2.1",
+    "version": "2.2.2",
     "released": "2026-12-23",
     "min_launcher": "1.7.0",
     "repo": "SeksitSSM/FlashServerDashboard",
-    "notes": "v1.7.1: หน้าเครื่องมือแสดงปุ่มติดตั้ง MariaDB และ Add-on Supabase/Firebase เสมอ",
+    "notes": "ตรวจอัปเดตโดยข้ามแคชของ GitHub (เห็นเวอร์ชันใหม่ทันที) · หน้าเครื่องมือแสดงปุ่มติดตั้ง MariaDB และ Add-on Supabase/Firebase เสมอ",
     "files": [
         {
             "path": "app/connections.php",
@@ -13,8 +13,8 @@
         },
         {
             "path": "app/ctl.php",
-            "sha256": "990c96618a51bd4f8fe6c8c6c233f44310f78b3e460e485d5a2028a874b9aff4",
-            "size": 7357
+            "sha256": "7986657baf0498552ca512234a7bf85c7a42291a732ff4d6d84cf38b90250377",
+            "size": 7369
         },
         {
             "path": "app/dashboard.php",

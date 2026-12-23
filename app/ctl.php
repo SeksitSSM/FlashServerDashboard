@@ -70,7 +70,7 @@ function fs_remote_manifest(): array
     $repo = fs_env('FS_DASH_REPO', 'SeksitSSM/FlashServerDashboard');
     $branch = fs_env('FS_DASH_BRANCH', 'main');
     $raw = rtrim(fs_env('FS_RAW_BASE', 'https://raw.githubusercontent.com'), '/');
-    [$st, $body, $err] = fs_http('GET', "$raw/$repo/$branch/manifest.json", ['Cache-Control: no-cache', 'User-Agent: FlashServer-Dashboard'], null, 10);
+    [$st, $body, $err] = fs_http('GET', "$raw/$repo/$branch/manifest.json?t=" . time(), ['Cache-Control: no-cache', 'User-Agent: FlashServer-Dashboard'], null, 10);
     if ($err) { return ['ok' => false, 'error' => 'เชื่อมต่อ GitHub ไม่ได้: ' . $err]; }
     if ($st !== 200) { return ['ok' => false, 'error' => $st === 404 ? 'ไม่พบ manifest.json บน GitHub (ตรวจชื่อ repo/branch)' : 'GitHub ตอบกลับ HTTP ' . $st]; }
     $m = json_decode($body, true);

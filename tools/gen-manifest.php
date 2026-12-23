@@ -15,7 +15,7 @@ $meta = [
     'name'         => 'FlashServer Dashboard',
     'repo'         => 'SeksitSSM/FlashServerDashboard',
     'min_launcher' => '1.7.0',     // เวอร์ชัน FlashServer ต่ำสุดที่ Dashboard นี้ทำงานด้วยได้ (v1.7 = สื่อสารผ่านไฟล์ tmp/ctl ไม่มี Control Panel)
-    'notes'        => 'v1.7.1: หน้าเครื่องมือแสดงปุ่มติดตั้ง MariaDB และ Add-on Supabase/Firebase เสมอ',
+    'notes'        => 'ตรวจอัปเดตโดยข้ามแคชของ GitHub (เห็นเวอร์ชันใหม่ทันที) · หน้าเครื่องมือแสดงปุ่มติดตั้ง MariaDB และ Add-on Supabase/Firebase เสมอ',
 ];
 
 // ไฟล์/โฟลเดอร์ที่ไม่ส่งลงเครื่องผู้ใช้
