@@ -6,7 +6,7 @@
 **A classroom web-project dashboard · runs from a flash drive · nothing to install on the PC**
 
 ![Version](https://img.shields.io/badge/dashboard-2.1.0-2563eb?style=for-the-badge)
-![Launcher](https://img.shields.io/badge/FlashServer-%E2%89%A5%201.5.0-16a34a?style=for-the-badge)
+![Launcher](https://img.shields.io/badge/FlashServer-%E2%89%A5%201.7.0-16a34a?style=for-the-badge)
 ![PHP](https://img.shields.io/badge/PHP-8.x-777bb4?style=for-the-badge&logo=php&logoColor=white)
 ![Offline](https://img.shields.io/badge/works-offline-f59e0b?style=for-the-badge)
 
@@ -62,13 +62,14 @@
                                          └──────────────────────────────────┘
 ```
 
-เมื่อเปิด FlashServer จะมี 3 ส่วนทำงานคู่กัน:
+เมื่อเปิด FlashServer ใช้แค่ **2 พอร์ต** (v1.7):
 
 | พอร์ต | Service | หน้าที่ |
 |---|---|---|
-| `8080` | 🎛️ Control Panel | เริ่ม/หยุด Service, ดาวน์โหลดเครื่องมือ, ติดตั้ง Add-on |
-| `8081` | 🐘 PHP Web Server | เสิร์ฟงานนักเรียนในโฟลเดอร์ `www` **และ 📊 Dashboard (repo นี้) ที่ `/Dashboard`** ✨ |
-| `3307` | 🐬 MariaDB | ฐานข้อมูล MySQL (ไม่บังคับ) |
+| `8080` | 🐘 PHP Web Server | เสิร์ฟงานนักเรียนในโฟลเดอร์ `www`, **📊 Dashboard (repo นี้) ที่ `/Dashboard/`** และ 🗄️ phpMyAdmin ที่ `/phpmyadmin/` ✨ |
+| `3307` | 🐬 MariaDB | ฐานข้อมูล MySQL (ไม่บังคับ — ติดตั้งจากหน้า *เครื่องมือ* ใน Dashboard) |
+
+> 🧭 ไม่มีหน้า Control Panel แยกอีกแล้ว: Dashboard ส่งคำสั่งให้ `FlashServer` ผ่านไฟล์ในโฟลเดอร์ `tmp/ctl/` (ไม่ใช้พอร์ตเพิ่ม) และสถานะการทำงานดูได้ที่หน้าต่าง Command เหมือนเดิม
 
 > 📌 โฟลเดอร์งานของนักเรียนที่ตั้งชื่อว่า `Dashboard` จะถูกบังด้วยตัว Dashboard — ให้ตั้งชื่ออื่น
 
@@ -82,12 +83,10 @@
    | 🍎 macOS | `FlashServer.command` | ดับเบิลคลิก (ครั้งแรกคลิกขวา → Open) |
    | 🐧 Linux | `FlashServer.sh` | เปิด Terminal แล้วพิมพ์ `./FlashServer.sh` |
 
-   > macOS/Linux ต้องมี PHP ติดตั้งในเครื่อง (เช่น `brew install php` / `apt install php-cli php-sqlite3`)
-2. 🌐 เบราว์เซอร์จะเปิด **Control Panel** (`http://127.0.0.1:8080`)
-3. ⬇️ กดดาวน์โหลด **PHP** (และ MariaDB / phpMyAdmin ถ้าต้องการ) — ครั้งแรกเท่านั้น
-4. ▶️ กด **เริ่มทำงาน** — ตัว Dashboard จะถูก **ดาวน์โหลดจาก repo นี้อัตโนมัติ** ลงโฟลเดอร์ `dashboard/`
-5. 📊 กด **เปิด Dashboard** (จะเปิด `http://127.0.0.1:8081/Dashboard/`)
-6. 🧑‍💻 สร้างโฟลเดอร์โปรเจกต์ใน `www/` เช่น `www/shop/index.php` แล้วเปิดที่ `http://127.0.0.1:8081/shop/`
+   > ครั้งแรกต้องต่ออินเทอร์เน็ต: FlashServer จะ **ติดตั้ง PHP เวอร์ชันล่าสุดให้เอง** แล้ว **ดึง Dashboard จาก repo นี้อัตโนมัติ** ลงโฟลเดอร์ `dashboard/` (ครั้งต่อไปใช้ออฟไลน์ได้)
+2. 🌐 เมื่อพร้อม เบราว์เซอร์จะเปิด **Dashboard** ที่ `http://127.0.0.1:8080/Dashboard/` เอง
+3. 🐬 ต้องการ MariaDB / phpMyAdmin? ไปที่เมนู **เครื่องมือ / ติดตั้ง** ใน Dashboard แล้วกดติดตั้ง (ไม่จำเป็นถ้าใช้ SQLite)
+4. 🧑‍💻 สร้างโฟลเดอร์โปรเจกต์ใน `www/` เช่น `www/shop/index.php` แล้วเปิดที่ `http://127.0.0.1:8080/shop/`
 
 > 📝 อยากให้ Dashboard รู้ชื่อโปรเจกต์ ความคืบหน้า และผู้จัดทำ? ใส่ไฟล์ `project.json` ในโฟลเดอร์โปรเจกต์:
 > ```json
@@ -150,18 +149,18 @@ $token = fs_custom('LINE_NOTIFY_TOKEN');
 
 ## 🧩 Add-on: Supabase และ Firebase
 
-ที่ **Control Panel → 🧩 ส่วนเสริม (Add-on)** กดติดตั้งได้ตามต้องการ (ต้องต่ออินเทอร์เน็ต):
+ที่ **Dashboard → เครื่องมือ / ติดตั้ง → Add-on** กดติดตั้งได้ตามต้องการ (ต้องต่ออินเทอร์เน็ต):
 
 - ⚡ **Supabase** — ติดตั้งโปรเจกต์ตัวอย่างที่ `www/addon-supabase/` และเปิด extension `pdo_pgsql` ให้ (เฉพาะ Windows ที่มีไฟล์ในโฟลเดอร์ PHP)
 - 🔥 **Firebase** — ติดตั้งโปรเจกต์ตัวอย่างที่ `www/addon-firebase/` (Web SDK + Realtime Database)
 
-ขั้นตอนใช้งาน: 1️⃣ สร้างโปรเจกต์ที่ Supabase/Firebase → 2️⃣ คัดลอก **public key** มาใส่ที่หน้า *การเชื่อมต่อ / Key* → 3️⃣ กด *ทดสอบ* → 4️⃣ เปิดโปรเจกต์ตัวอย่างที่ `http://127.0.0.1:8081/addon-supabase/`
+ขั้นตอนใช้งาน: 1️⃣ สร้างโปรเจกต์ที่ Supabase/Firebase → 2️⃣ คัดลอก **public key** มาใส่ที่หน้า *การเชื่อมต่อ / Key* → 3️⃣ กด *ทดสอบ* → 4️⃣ เปิดโปรเจกต์ตัวอย่างที่ `http://127.0.0.1:8080/addon-supabase/`
 
 > ⚠️ Add-on ติดตั้งแค่ **ตัวอย่างและตัวช่วย** การเชื่อมต่อจริงใช้ REST API ผ่านอินเทอร์เน็ตของโรงเรียน ถ้าเครือข่ายบล็อกโดเมน `*.supabase.co` หรือ `*.firebaseio.com` จะเชื่อมไม่ได้
 
 ## 🔄 การอัปเดตและย้อนกลับ
 
-- 🖱️ **ทำที่ไหนก็ได้:** หน้า *อัปเดต Dashboard* หรือปุ่ม 🔄 ที่ Control Panel
+- 🖱️ **ทำที่ไหนก็ได้:** หน้า *อัปเดต Dashboard* ในเมนูด้านซ้าย
 - 🔐 ดาวน์โหลดทุกไฟล์ลงโฟลเดอร์ชั่วคราวก่อน → ตรวจ **SHA-256 + ขนาด** → ผ่านครบจึงสลับโฟลเดอร์ (ผิดไฟล์เดียวยกเลิกทั้งชุด)
 - 🛟 เก็บเวอร์ชันเดิมไว้ที่ `dashboard.bak` กด **ย้อนกลับ** ได้ทันที
 - 🧱 **ไม่แตะ** `www/` (งานนักเรียน) และ `data/` (ฐานข้อมูล + Key) เด็ดขาด
@@ -179,8 +178,8 @@ $token = fs_custom('LINE_NOTIFY_TOKEN');
 - ⛔ **ห้าม** ใส่ Supabase `service_role` / `sb_secret_…` หรือไฟล์ Firebase **service account (JSON)** — ระบบจะปฏิเสธเมื่อตรวจพบ
 - 🛡️ ความปลอดภัยจริงของข้อมูลอยู่ที่ **RLS** ของ Supabase และ **Security Rules** ของ Firebase ไม่ใช่การซ่อน key
 - 💾 อย่าคัดลอกโฟลเดอร์ `data/` ให้เพื่อน/ส่งออกนอกห้องเรียน เพราะมี key อยู่ข้างใน
-- 🧑‍💻 Dashboard อยู่ origin เดียวกับงานนักเรียน (`:8081`) — โค้ด PHP ของนักเรียนอ่าน `data/connections.json` ได้อยู่แล้วตามธรรมชาติ จึงอย่าเก็บ key ที่ไม่อยากให้ผู้ใช้เครื่องนี้เห็น
-- 🏠 เซิร์ฟเวอร์ผูกกับ `127.0.0.1` เท่านั้น (เครื่องอื่นในเครือข่ายเข้าไม่ได้) และ Control Panel ปฏิเสธคำขอที่มาจากเว็บไซต์อื่น
+- 🧑‍💻 Dashboard อยู่ origin เดียวกับงานนักเรียน (`:8080`) — โค้ด PHP ของนักเรียนอ่าน `data/connections.json` ได้อยู่แล้วตามธรรมชาติ จึงอย่าเก็บ key ที่ไม่อยากให้ผู้ใช้เครื่องนี้เห็น
+- 🏠 เซิร์ฟเวอร์ผูกกับ `127.0.0.1` เท่านั้น (เครื่องอื่นในเครือข่ายเข้าไม่ได้) และคำสั่งสำคัญ (ติดตั้ง/อัปเดต/ปิดโปรแกรม) ปฏิเสธคำขอที่มาจากเว็บไซต์อื่น · FlashServer รับเฉพาะคำสั่งที่กำหนดไว้ล่วงหน้า ไม่รันคำสั่งที่ส่งมาตรง ๆ
 - 🔒 หน้าตั้งค่าบันทึกเฉพาะคำขอจากหน้า Dashboard เอง (ตรวจ `Origin`)
 
 ## 🛠️ สำหรับผู้ดูแล repo: วิธีออกเวอร์ชันใหม่
@@ -223,11 +222,11 @@ FlashServerDashboard/
 
 | อาการ | วิธีแก้ |
 |---|---|
-| 😵 Dashboard ขึ้น "ติดต่อ Control Panel ไม่ได้" | ต้องเปิด `FlashServer.exe` (หน้าต่างสีดำ) ค้างไว้ |
+| 😵 ปุ่มติดตั้ง/อัปเดตใช้ไม่ได้ ("ไม่ได้รับสัญญาณจาก FlashServer") | ต้องเปิด `FlashServer` (หน้าต่างสีดำ) ค้างไว้ |
 | 📴 ตรวจอัปเดตแล้วขึ้น error | ตรวจอินเทอร์เน็ต/โรงเรียนบล็อก `raw.githubusercontent.com` หรือไม่ — Dashboard เดิมยังใช้ได้ปกติ |
 | 🔐 อัปเดตแล้ว "SHA-256 ไม่ตรง" | ผู้ดูแลลืมรัน `php tools/gen-manifest.php` ก่อน push |
 | ⬆️ อัปเดตแล้ว "ต้องใช้ FlashServer.exe เวอร์ชัน … ขึ้นไป" | ดาวน์โหลด `FlashServer.exe` เวอร์ชันใหม่ |
-| 🐬 โปรเจกต์ต่อ MySQL ไม่ได้ | กดเริ่ม MariaDB ที่ Control Panel · ใน PDO ต้องใส่ `port=` (ใช้ `fs_db_mysql()` จะใส่ให้เอง) |
+| 🐬 โปรเจกต์ต่อ MySQL ไม่ได้ | กดเริ่ม MariaDB ที่ Dashboard → เครื่องมือ · ใน PDO ต้องใส่ `port=` (ใช้ `fs_db_mysql()` จะใส่ให้เอง) |
 | 🔌 `fs_db_supabase_pg()` ขึ้นว่าไม่มี `pdo_pgsql` | ติดตั้ง Add-on Supabase แล้วหยุด/เริ่ม PHP ใหม่ |
 | 🔒 บันทึกการตั้งค่าไม่ได้ | แฟลชไดรฟ์อาจถูกล็อกเขียน (write-protect) |
 
@@ -279,13 +278,14 @@ FlashServerDashboard/
                                           └───────────────────────────────────┘
 ```
 
-Starting FlashServer runs three parts side by side:
+Starting FlashServer uses just **two ports** (v1.7):
 
 | Port | Service | Role |
 |---|---|---|
-| `8080` | 🎛️ Control Panel | Start/stop services, download tools, install add-ons |
-| `8081` | 🐘 PHP Web Server | Serves student work from `www` **and the 📊 Dashboard (this repo) at `/Dashboard`** ✨ |
-| `3307` | 🐬 MariaDB | MySQL database (optional) |
+| `8080` | 🐘 PHP Web Server | Serves student work from `www`, **the 📊 Dashboard (this repo) at `/Dashboard/`** and 🗄️ phpMyAdmin at `/phpmyadmin/` ✨ |
+| `3307` | 🐬 MariaDB | MySQL database (optional — install it from the Dashboard's *Tools* page) |
+
+> 🧭 There is no separate Control Panel any more: the Dashboard sends commands to `FlashServer` through files in `tmp/ctl/` (no extra port), and the status log stays in the Command window as before.
 
 > 📌 A student folder named `Dashboard` would be shadowed by the Dashboard — pick another name.
 
@@ -299,12 +299,10 @@ Starting FlashServer runs three parts side by side:
    | 🍎 macOS | `FlashServer.command` | Double-click (first time: right-click → Open) |
    | 🐧 Linux | `FlashServer.sh` | Open a terminal and run `./FlashServer.sh` |
 
-   > macOS/Linux need PHP installed on the machine (e.g. `brew install php` / `apt install php-cli php-sqlite3`)
-2. 🌐 The browser opens the **Control Panel** (`http://127.0.0.1:8080`).
-3. ⬇️ Download **PHP** (plus MariaDB / phpMyAdmin if you want them) — first time only.
-4. ▶️ Click **Start** — the Dashboard is **downloaded automatically from this repo** into `dashboard/`.
-5. 📊 Click **Open Dashboard** (opens `http://127.0.0.1:8081/Dashboard/`).
-6. 🧑‍💻 Create a project folder in `www/`, e.g. `www/shop/index.php`, and open `http://127.0.0.1:8081/shop/`.
+   > First run needs internet: FlashServer **installs the latest PHP by itself**, then **fetches the Dashboard from this repo** into `dashboard/` (offline afterwards).
+2. 🌐 When ready, the browser opens the **Dashboard** at `http://127.0.0.1:8080/Dashboard/`.
+3. 🐬 Want MariaDB / phpMyAdmin? Open **Tools / Install** in the Dashboard and click install (not needed if you use SQLite).
+4. 🧑‍💻 Create a project folder in `www/`, e.g. `www/shop/index.php`, and open `http://127.0.0.1:8080/shop/`.
 
 > 📝 Want the Dashboard to show a project's title, progress and owner? Add a `project.json` to the project folder:
 > ```json
@@ -367,18 +365,18 @@ $token = fs_custom('LINE_NOTIFY_TOKEN');
 
 ## 🧩 Add-ons: Supabase & Firebase
 
-In **Control Panel → 🧩 Add-ons**, install whatever you need (internet required):
+In **Dashboard → Tools / Install → Add-ons**, install whatever you need (internet required):
 
 - ⚡ **Supabase** — installs a demo project at `www/addon-supabase/` and enables the `pdo_pgsql` extension (Windows only, when the DLL exists in the PHP folder)
 - 🔥 **Firebase** — installs a demo project at `www/addon-firebase/` (Web SDK + Realtime Database)
 
-Workflow: 1️⃣ create a project on Supabase/Firebase → 2️⃣ paste the **public keys** into *Connections / Keys* → 3️⃣ press *Test* → 4️⃣ open the demo at `http://127.0.0.1:8081/addon-supabase/`
+Workflow: 1️⃣ create a project on Supabase/Firebase → 2️⃣ paste the **public keys** into *Connections / Keys* → 3️⃣ press *Test* → 4️⃣ open the demo at `http://127.0.0.1:8080/addon-supabase/`
 
 > ⚠️ Add-ons only install **demos and helpers**; the real connection goes over your school's internet. If the network blocks `*.supabase.co` or `*.firebaseio.com`, it cannot connect.
 
 ## 🔄 Updating & rolling back
 
-- 🖱️ **From anywhere:** the *Update Dashboard* page, or the 🔄 button in the Control Panel
+- 🖱️ **From anywhere:** the *Update Dashboard* page in the left menu
 - 🔐 Every file is downloaded to a temp folder first → **SHA-256 + size** are verified → only then is the folder swapped (one bad file cancels the whole update)
 - 🛟 The previous version is kept as `dashboard.bak` — click **Roll back** any time
 - 🧱 **Never touches** `www/` (student work) or `data/` (databases + keys)
@@ -396,8 +394,8 @@ Workflow: 1️⃣ create a project on Supabase/Firebase → 2️⃣ paste the **
 - ⛔ **Never** enter a Supabase `service_role` / `sb_secret_…` key or a Firebase **service-account JSON** — the Dashboard rejects them when detected
 - 🛡️ Real data protection comes from Supabase **RLS** and Firebase **Security Rules**, not from hiding keys
 - 💾 Don't copy the `data/` folder to friends or take it out of the classroom — it contains your keys
-- 🧑‍💻 The Dashboard shares an origin with student work (`:8081`) — student PHP can read `data/connections.json` anyway, so don't store keys you don't want users of this machine to see
-- 🏠 Servers bind to `127.0.0.1` only (other machines on the network cannot reach them), and the Control Panel rejects requests coming from other websites
+- 🧑‍💻 The Dashboard shares an origin with student work (`:8080`) — student PHP can read `data/connections.json` anyway, so don't store keys you don't want users of this machine to see
+- 🏠 Servers bind to `127.0.0.1` only (other machines on the network cannot reach them), and the important actions (install/update/shutdown) reject requests coming from other websites · FlashServer only accepts a fixed list of commands, never arbitrary ones
 - 🔒 The settings page only accepts requests from the Dashboard itself (`Origin` check)
 
 ## 🛠️ For maintainers: cutting a release
@@ -440,11 +438,11 @@ Settings on the `FlashServer.exe` side (`launcher.ini`, `[dashboard]` section):
 
 | Symptom | Fix |
 |---|---|
-| 😵 Dashboard says it can't reach the Control Panel | Keep `FlashServer.exe` (the black window) running |
+| 😵 Install/update buttons say "no signal from FlashServer" | Keep `FlashServer` (the black window) running |
 | 📴 Update check shows an error | Check the internet / whether the school blocks `raw.githubusercontent.com` — the current Dashboard keeps working |
 | 🔐 Update fails with "SHA-256 mismatch" | The maintainer forgot to run `php tools/gen-manifest.php` before pushing |
 | ⬆️ "Requires FlashServer.exe version … or newer" | Download a newer `FlashServer.exe` |
-| 🐬 A project can't reach MySQL | Start MariaDB in the Control Panel · PDO DSNs need `port=` (`fs_db_mysql()` adds it for you) |
+| 🐬 A project can't reach MySQL | Start MariaDB in Dashboard → Tools · PDO DSNs need `port=` (`fs_db_mysql()` adds it for you) |
 | 🔌 `fs_db_supabase_pg()` says `pdo_pgsql` is missing | Install the Supabase add-on, then stop/start PHP |
 | 🔒 Settings won't save | The flash drive may be write-protected |
 

@@ -1,31 +1,20 @@
 <?php
 /**
- * หน้า "อัปเดต Dashboard" — ตรวจเวอร์ชันใหม่บน GitHub และสั่งอัปเดตผ่าน Control Panel ของ launcher
- * (launcher เป็นผู้ดาวน์โหลด ตรวจ SHA-256 และสลับโฟลเดอร์ ส่วน Dashboard นี้แค่สั่งและแสดงผล)
+ * หน้า "อัปเดต Dashboard" — ตรวจเวอร์ชันใหม่บน GitHub (ฝั่ง PHP) แล้วสั่ง FlashServer.exe ให้อัปเดตผ่านไฟล์คำสั่ง
+ * (FlashServer เป็นผู้ดาวน์โหลด ตรวจ SHA-256 และสลับโฟลเดอร์ ส่วน Dashboard นี้แค่สั่งและแสดงผล)
  */
 
 declare(strict_types=1);
-
-/** เรียก API ของ Control Panel ฝั่งเซิร์ฟเวอร์ (ไม่ผ่านเบราว์เซอร์ จึงไม่ติดเรื่อง CORS) */
-function fs_control_call(string $method, string $path, float $timeout = 20.0): array
-{
-    $ctx = stream_context_create(['http' => ['method' => $method, 'timeout' => $timeout, 'ignore_errors' => true,
-        'header' => "Content-Length: 0\r\n", 'content' => '']]);
-    $raw = @file_get_contents(fs_control_url() . $path, false, $ctx);
-    if ($raw === false) { return ['ok' => false, 'error' => 'ติดต่อ Control Panel ไม่ได้ — ต้องเปิด FlashServer.exe ค้างไว้']; }
-    $j = json_decode($raw, true);
-    return is_array($j) ? $j : ['ok' => false, 'error' => 'Control Panel ตอบกลับไม่ถูกต้อง'];
-}
 
 function fs_api_update(string $action): void
 {
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
-    if ($action === 'check')         { $r = fs_control_call('GET', '/api/dashboard/check', 25.0); }
-    elseif ($action === 'progress')  { $st = fs_control_call('GET', '/api/status', 3.0); $r = ['progress' => $st['progress'] ?? null, 'error' => $st['error'] ?? null]; }
+    if ($action === 'check')         { $r = fs_update_check(); }
+    elseif ($action === 'progress')  { $st = fs_ctl_status(); $r = ['connected' => $st !== null, 'progress' => $st['progress'] ?? null, 'error' => $st['lastError'] ?? null]; }
     elseif ($action === 'start' || $action === 'rollback') {
         fs_guard_post();
-        $r = fs_control_call('POST', $action === 'start' ? '/api/dashboard/update' : '/api/dashboard/rollback', 5.0);
+        $r = fs_ctl_send($action === 'start' ? 'dashboard.update' : 'dashboard.rollback');
     } else { http_response_code(404); $r = ['error' => 'not found']; }
     echo json_encode($r, JSON_UNESCAPED_UNICODE);
 }
@@ -38,7 +27,7 @@ function fs_page_update(): void
     $body = '<div class="row"><div class="c-12"><div class="card card-outline"><div class="card-header"><h3 class="card-title">' . fs_icon('download') . ' เวอร์ชันของ Dashboard</h3></div><div class="card-body">'
         . '<table class="table"><tbody>'
         . '<tr><td>เวอร์ชันที่ติดตั้งอยู่</td><td><b>' . fs_h($ver) . '</b>' . (!empty($m['released']) ? ' <span class="muted">(ออกเมื่อ ' . fs_h((string)$m['released']) . ')</span>' : '') . '</td></tr>'
-        . '<tr><td>FlashServer.exe (launcher)</td><td><b>' . fs_h(fs_env('FS_VERSION', '?')) . '</b></td></tr>'
+        . '<tr><td>FlashServer (launcher)</td><td><b>' . fs_h(fs_env('FS_VERSION', '?')) . '</b></td></tr>'
         . '<tr><td>ต้นทาง</td><td><a href="https://github.com/' . fs_h($repo) . '" target="_blank" rel="noopener">github.com/' . fs_h($repo) . '</a></td></tr>'
         . '<tr><td>เวอร์ชันล่าสุดบน GitHub</td><td id="u-remote" class="muted">ยังไม่ได้ตรวจ</td></tr>'
         . '</tbody></table>'
@@ -50,7 +39,7 @@ function fs_page_update(): void
         . '</div></div>'
         . '<div class="callout c-info"><h4>ℹ️ การอัปเดตทำอะไรบ้าง</h4><p>ดาวน์โหลดไฟล์ Dashboard ใหม่จาก GitHub ตรวจ SHA-256 ทุกไฟล์ แล้วสลับโฟลเดอร์ <code>dashboard</code> '
         . '(เก็บของเก่าไว้ย้อนกลับได้) · <b>ไม่แตะ</b>โฟลเดอร์ <code>www</code> (งานนักเรียน) และ <code>data</code> (ฐานข้อมูล, key) · ถ้าไม่มีอินเทอร์เน็ต Dashboard เดิมยังใช้งานได้ตามปกติ · '
-        . 'ตัว <code>FlashServer.exe</code> ไม่อัปเดตจากปุ่มนี้ ต้องดาวน์โหลดเวอร์ชันใหม่ด้วยตัวเอง</p></div></div></div>'
+        . 'ตัวโปรแกรม <code>FlashServer.exe/.command/.sh</code> ไม่อัปเดตจากปุ่มนี้ ต้องดาวน์โหลดเวอร์ชันใหม่ด้วยตัวเอง</p></div></div></div>'
         . <<<'JS'
 <style>.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--text);cursor:pointer;border-radius:6px;padding:6px 12px;font:inherit}.muted{color:var(--muted)}</style>
 <script>

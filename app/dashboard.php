@@ -22,6 +22,12 @@ require_once __DIR__ . '/view.php';
 function fs_serve_asset(string $file): bool
 {
     $dir = dirname(__DIR__) . '/assets';
+    if (preg_match('#^fonts/(noto-sans-thai-(?:latin|thai)-\d{3}-normal\.woff2)$#', $file, $fm) && is_file($dir . '/fonts/' . $fm[1])) {
+        header('Content-Type: font/woff2');
+        header('Cache-Control: public, max-age=31536000, immutable');
+        readfile($dir . '/fonts/' . $fm[1]);
+        return true;
+    }
     $file = basename($file);
     if ($file === '' || $file[0] === '.' || !is_file($dir . '/' . $file)) { return false; }
     static $types = ['css' => 'text/css; charset=utf-8', 'js' => 'application/javascript; charset=utf-8', 'md' => 'text/plain; charset=utf-8'];

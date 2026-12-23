@@ -238,7 +238,7 @@ function fs_page_connections(): void
         'ไฟล์ฐานข้อมูลเก็บในโฟลเดอร์ <code>data</code> บนแฟลชไดรฟ์ ไม่ต้องติดตั้งเซิร์ฟเวอร์ฐานข้อมูล',
         fs_conn_input('file', 'ชื่อไฟล์ฐานข้อมูล', $sq['file'], 'text', 'เช่น app.sqlite — เก็บที่ data/', 'app.sqlite'), $e('sqlite'), $s('sqlite'), $set(true))
     . fs_conn_card('mysql', 'server', 'MySQL / MariaDB',
-        'ใช้กับ MariaDB ของ FlashServer (ต้องกด "เริ่มทำงาน" ที่ Control Panel ก่อน) หรือเซิร์ฟเวอร์อื่นของวิทยาลัย',
+        'ใช้กับ MariaDB ของ FlashServer (ติดตั้ง/เริ่มได้ที่ Dashboard → เครื่องมือ) หรือเซิร์ฟเวอร์อื่นของวิทยาลัย',
         '<div class="fg-grid">' . fs_conn_input('host', 'Host', $my['host']) . fs_conn_input('port', 'Port', $my['port'], 'number', 'MariaDB ของ FlashServer ใช้พอร์ต ' . fs_h(fs_env('FS_MYSQL_PORT', '3307')))
         . fs_conn_input('user', 'ชื่อผู้ใช้', $my['user']) . fs_conn_input('password', 'รหัสผ่าน', $my['password'], 'password', 'MariaDB ของ FlashServer: root ไม่มีรหัสผ่าน')
         . fs_conn_input('database', 'ชื่อฐานข้อมูล (ไม่บังคับ)', $my['database']) . '</div>', $e('mysql'), $s('mysql'), $set($my['database'] !== '' || $my['password'] !== ''))

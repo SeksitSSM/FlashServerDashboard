@@ -1,7 +1,7 @@
 <?php
 /**
  * FlashServer Dashboard — ตัวรับคำขอทั้งหมด (ใช้เป็น router ของ php -S)
- * launcher เริ่มด้วย:  php -S 127.0.0.1:8082 -t dashboard dashboard/index.php
+ * FlashServer v1.7 เสิร์ฟผ่าน PHP Web Server (พอร์ต 8080) ที่ /Dashboard/ — front router ของ launcher เรียกไฟล์นี้
  */
 
 declare(strict_types=1);
@@ -11,7 +11,7 @@ $uri = '/' . ltrim(str_replace('\\', '/', $uri), '/');
 
 if (str_contains($uri, '..')) { http_response_code(400); echo 'Bad request'; return true; }
 
-// ---- ทำงานได้ 2 แบบ: (1) เสิร์ฟผ่าน PHP Web Server ที่ /Dashboard/...  (2) เสิร์ฟเป็นรากของตัวเอง (launcher 1.5: พอร์ต 8082)
+// ---- ทำงานได้ 2 แบบ: (1) เสิร์ฟผ่าน PHP Web Server ที่ /Dashboard/...  (2) เสิร์ฟเป็นรากของตัวเอง (ใช้ทดสอบ)
 // ถ้า URL ขึ้นต้นด้วย /Dashboard จะตัดส่วนนำหน้าออกเพื่อหาเส้นทาง แล้วเติมกลับให้ลิงก์ทุกอันในหน้าเว็บ
 $prefix = '';
 if (preg_match('#^/Dashboard(?=/|$)#i', $uri, $pm)) {
@@ -30,7 +30,9 @@ if ($prefix !== '') {
 
 require_once __DIR__ . '/app/dashboard.php';
 require_once __DIR__ . '/app/connections.php';
+require_once __DIR__ . '/app/ctl.php';
 require_once __DIR__ . '/app/update.php';
+require_once __DIR__ . '/app/tools.php';
 
 try { fs_conn_sync_helper(); } catch (Throwable $e) { /* ไม่ให้หน้าล่มเพราะเขียนไฟล์ช่วยไม่ได้ */ }
 
@@ -41,6 +43,14 @@ switch ($route) {
         return true;
     case '/update':
         fs_page_update();
+        return true;
+    case '/tools':
+        fs_page_tools();
+        return true;
+    case '/api/ctl/status':
+    case '/api/ctl/addons':
+    case '/api/ctl/send':
+        fs_api_ctl(substr($route, strlen('/api/ctl/')));
         return true;
     case '/api/connections/test':
         fs_api_connection_test();

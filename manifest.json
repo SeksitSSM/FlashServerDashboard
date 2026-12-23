@@ -1,35 +1,45 @@
 {
     "name": "FlashServer Dashboard",
-    "version": "2.1.0",
-    "released": "2026-12-17",
-    "min_launcher": "1.5.0",
+    "version": "2.2.0",
+    "released": "2026-12-23",
+    "min_launcher": "1.7.0",
     "repo": "SeksitSSM/FlashServerDashboard",
-    "notes": "หน้าการเชื่อมต่อ (SQLite/MySQL/Supabase/Firebase) และระบบอัปเดตจาก GitHub",
+    "notes": "FlashServer v1.7: ติดตั้ง MariaDB/phpMyAdmin/Add-on จากหน้า เครื่องมือ, ฟอนต์ Noto Sans Thai ในตัว",
     "files": [
         {
             "path": "app/connections.php",
-            "sha256": "e469a494ca75963a72d24b568db162101fa4ca9fa76cfc5af0388a561e90f69c",
-            "size": 25340
+            "sha256": "33a84a0e8511ac06afd264c0a368a72aa51a55f28ab7544380f908db038b708c",
+            "size": 25352
+        },
+        {
+            "path": "app/ctl.php",
+            "sha256": "990c96618a51bd4f8fe6c8c6c233f44310f78b3e460e485d5a2028a874b9aff4",
+            "size": 7357
         },
         {
             "path": "app/dashboard.php",
-            "sha256": "f4086332179ddd6bec3cbc2b254130734cc816d488bcef4f93dc848ca38027c5",
-            "size": 3683
+            "sha256": "4cd233a61a5fc1f4aed512dba77b28d34a1843ed12e7f424f0a168eb55cefb63",
+            "size": 4006
         },
         {
             "path": "app/lib.php",
-            "sha256": "91c340849f2fbb6cae68694018865e15917d8a9ec62d9c7d004b99876d937d2e",
-            "size": 44031
+            "sha256": "00759e698570a2248402f45d06b695448b17ae8f667653a20dccec07f6dc5204",
+            "size": 42634
+        },
+        {
+            "path": "app/tools.php",
+            "sha256": "21a8fc2b577fda6c9cb1660cf3665a128ed7faebf918e89e49e1946db0295d10",
+            "size": 10787
         },
         {
             "path": "app/update.php",
-            "sha256": "e5f992426ba44516a2a3f63148df7f9bd964906610dac4faeb6cf685f7bf1b8b",
-            "size": 7915
+            "sha256": "52d832a42d48390c1713351c06161af7081713803ff5f52d6236f9075e4dc4fd",
+            "size": 7046
         },
         {
             "path": "app/view.php",
-            "sha256": "4c19ed6d7ba110bfbe3107967cfd5006b4571040b1017a815dcdb436bafb2423",
-            "size": 49958
+            "sha256": "f95fb01881d2f42244452b9ea7700058c9fa05d3689731cb8bceaa78b438a89c",
+            "size": 50040
         },
         {
             "path": "assets/app.js",
@@ -48,13 +58,48 @@
         },
         {
             "path": "assets/dashboard.css",
-            "sha256": "7af20a52f40419130ef24e52710b65640d26462b48e40013eddf35dd363b9a1b",
-            "size": 13296
+            "sha256": "9070096a175da14605f77ba34fcdef75e635634fb71ae79042be8d7a17dd05eb",
+            "size": 15138
+        },
+        {
+            "path": "assets/fonts/OFL-LICENSE.txt",
+            "sha256": "bd85ada3eef71267263e0fd24a40ae20380015c7cf1afa0c27a4340b03431320",
+            "size": 4378
+        },
+        {
+            "path": "assets/fonts/noto-sans-thai-latin-400-normal.woff2",
+            "sha256": "fde3c93cfbfd8c97286fac1cca1c89912eb61857dd3996d26b7c0eaf16715bb6",
+            "size": 10268
+        },
+        {
+            "path": "assets/fonts/noto-sans-thai-latin-600-normal.woff2",
+            "sha256": "351530d6156ff829f957f2085a55f5ea45c4d07e3504625b1e7db0b239c25e3a",
+            "size": 10304
+        },
+        {
+            "path": "assets/fonts/noto-sans-thai-latin-700-normal.woff2",
+            "sha256": "af79e77ba9fd08231b341621ee55fef64a63e0e1da954734e2766bec60830bd9",
+            "size": 10220
+        },
+        {
+            "path": "assets/fonts/noto-sans-thai-thai-400-normal.woff2",
+            "sha256": "57776453076ebf0fa935080e63c0ae656f1f1ecd5172112d59d3b259e0dd8796",
+            "size": 9112
+        },
+        {
+            "path": "assets/fonts/noto-sans-thai-thai-600-normal.woff2",
+            "sha256": "8690b63cc8c7090492cce68f57a421be92fee4f682dff7ee06912132ebd2a8fc",
+            "size": 9220
+        },
+        {
+            "path": "assets/fonts/noto-sans-thai-thai-700-normal.woff2",
+            "sha256": "fa4acaf9f20aa6d9a4c86c6474fe40e65525dd2ed6dd687f55a4ef1da5a0a57e",
+            "size": 9128
         },
         {
             "path": "index.php",
-            "sha256": "2a12c10ff8c60cf9aa5faef277f4a2ef0823d59b1971505c342cf042f3bf1b34",
-            "size": 2886
+            "sha256": "ba2453c6dd104fe4d950ec070ce502a3e5bd6f0604a1c20759b277242dfcc3a7",
+            "size": 3268
         },
         {
             "path": "templates/fs_connect.php",

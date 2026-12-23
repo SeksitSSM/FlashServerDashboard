@@ -52,37 +52,6 @@ function fs_paths(): array
     ];
 }
 
-/** ที่อยู่ Control Panel ของ launcher (พอร์ต 8080 เป็นค่าเริ่มต้น) */
-function fs_control_url(): string
-{
-    return rtrim(fs_env('FS_CONTROL_URL', 'http://127.0.0.1:8080'), '/');
-}
-
-/** อ่านสถานะ Service จาก Control Panel (ไม่เกิน 1 วินาที) คืน null ถ้าติดต่อไม่ได้ */
-function fs_control_status(): ?array
-{
-    static $r = false;
-    if ($r !== false) { return $r; }
-    $r = null;
-    $ctx = stream_context_create(['http' => ['timeout' => 1.0, 'ignore_errors' => true]]);
-    $raw = @file_get_contents(fs_control_url() . '/api/status', false, $ctx);
-    if ($raw !== false) {
-        $j = json_decode($raw, true);
-        if (is_array($j)) { $r = $j; }
-    }
-    return $r;
-}
-
-/** ที่อยู่เว็บเซิร์ฟเวอร์ที่เปิดโปรเจกต์ของนักเรียน (ไม่มีเครื่องหมาย / ท้าย) */
-function fs_web_url(): string
-{
-    static $u = null;
-    if ($u !== null) { return $u; }
-    $st = fs_control_status();
-    if ($st && !empty($st['phpUrl'])) { return $u = rtrim((string)$st['phpUrl'], '/'); }
-    return $u = 'http://127.0.0.1:' . fs_env('FS_WEB_PORT', '8081');
-}
-
 /** ข้อมูล manifest.json ของ Dashboard ที่ติดตั้งอยู่ (เวอร์ชัน, min_launcher ฯลฯ) */
 function fs_dash_manifest(): array
 {
@@ -401,7 +370,7 @@ function fs_resolve_db(array $d, string $projectDir): array
 
     // MySQL
     $my = fs_mysql_probe();
-    if (!$my['enabled']) { $d['status'] = 'service_off'; $d['detail'] = 'MariaDB ยังไม่ได้เริ่ม (กดเริ่มที่ Control Panel)'; return $d; }
+    if (!$my['enabled']) { $d['status'] = 'service_off'; $d['detail'] = 'MariaDB ยังไม่ได้เริ่ม (เริ่มที่ Dashboard → เครื่องมือ)'; return $d; }
     if (!$my['running']) { $d['status'] = 'service_off'; $d['detail'] = 'MySQL ไม่ทำงาน: ' . $my['error']; return $d; }
     if ($d['name'] === null || $d['name'] === '') { $d['status'] = 'unknown'; $d['detail'] = 'อ่านชื่อฐานข้อมูลจากโค้ดไม่ได้'; return $d; }
     if (in_array($d['name'], $my['databases'], true)) {
@@ -588,10 +557,9 @@ function fs_services(array $projects): array
 
     // ---- แกนหลัก ----
     $g = 'เว็บเซิร์ฟเวอร์ / PHP';
-    $cst = fs_control_status();
-    if ($cst === null)           { $add($g, 'เว็บเซิร์ฟเวอร์ (PHP built-in)', 'warn', 'ติดต่อ Control Panel ไม่ได้ จึงตรวจสถานะไม่ได้', 'เปิด FlashServer.exe ค้างไว้ระหว่างใช้งาน'); }
-    elseif (!empty($cst['phpRunning'])) { $add($g, 'เว็บเซิร์ฟเวอร์ (PHP built-in)', 'ok', 'ทำงานอยู่ที่พอร์ต ' . (int)$cst['phpPort']); }
-    else                         { $add($g, 'เว็บเซิร์ฟเวอร์ (PHP built-in)', 'error', 'ยังไม่ได้เริ่ม — เปิดโปรเจกต์ของนักเรียนไม่ได้', 'กดปุ่ม "เริ่มทำงาน" ที่หน้า Control Panel'); }
+    $cst = fs_ctl_status();
+    if ($cst === null) { $add($g, 'เว็บเซิร์ฟเวอร์ (PHP built-in)', 'ok', 'ทำงานอยู่ (หน้านี้ถูกเสิร์ฟจากมัน) · ไม่ได้รับสถานะจาก FlashServer จึงติดตั้ง/สั่งงานจากหน้า "เครื่องมือ" ไม่ได้', 'เปิดหน้าต่าง Command ของ FlashServer ค้างไว้ระหว่างใช้งาน'); }
+    else               { $add($g, 'เว็บเซิร์ฟเวอร์ (PHP built-in)', 'ok', 'ทำงานอยู่ที่พอร์ต ' . (int)($cst['port'] ?? 0) . ' · PHP ' . ($cst['phpVersion'] ?? PHP_VERSION)); }
     $add($g, 'PHP ' . PHP_VERSION, version_compare(PHP_VERSION, '8.1.0', '>=') ? 'ok' : 'warn',
         version_compare(PHP_VERSION, '8.1.0', '>=') ? 'รองรับโค้ดตัวอย่างทั้งหมด' : 'แนะนำ PHP 8.1 ขึ้นไป',
         version_compare(PHP_VERSION, '8.1.0', '>=') ? '' : 'ดาวน์โหลด PHP 8.x ใหม่ไปวางที่ runtime\\php');
@@ -653,8 +621,8 @@ function fs_services(array $projects): array
     } else {
         $add($g, 'MySQL / MariaDB', $needMysql ? 'error' : 'info',
             ($needMysql ? 'ยังไม่ทำงาน แต่มีโปรเจกต์ที่ใช้ MySQL' : 'ยังไม่ทำงาน (ไม่จำเป็นถ้าใช้ SQLite)') . ($my['error'] ? ' — ' . $my['error'] : ''),
-            $binFound ? 'กดปุ่ม "เริ่มทำงาน" ของ MariaDB ที่หน้า Control Panel'
-                      : 'กดปุ่ม "ดาวน์โหลด MariaDB" ที่หน้า Control Panel แล้วเริ่มทำงาน', $needMysql);
+            $binFound ? 'ไปที่ Dashboard → เครื่องมือ แล้วกด "เริ่ม" ที่ MariaDB'
+                      : 'ไปที่ Dashboard → เครื่องมือ แล้วกด "ติดตั้ง MariaDB"', $needMysql);
     }
     $add($g, 'โปรแกรม MariaDB (runtime\\mariadb)', $binFound ? 'ok' : ($needMysql ? 'error' : 'info'),
         $binFound ? 'พบไฟล์ mariadbd/mysqld' : 'ยังไม่ได้ติดตั้ง', $binFound ? '' : 'ดาวน์โหลด MariaDB แบบ ZIP แล้วแตกไว้ที่ runtime\\mariadb\\', $needMysql);
@@ -667,7 +635,7 @@ function fs_services(array $projects): array
     $add($g, 'phpMyAdmin', $pma ? ($pmaCfg ? 'ok' : 'warn') : 'info',
         $pma ? ($pmaCfg ? 'ติดตั้งแล้วและมี config.inc.php' : 'ติดตั้งแล้วแต่ยังไม่มี config.inc.php') : 'ยังไม่ได้ติดตั้ง (ใช้เฉพาะเมื่อใช้ MySQL)',
         $pma ? ($pmaCfg ? '' : 'คัดลอก config\\phpmyadmin-config.inc.php ไปเป็น www\\phpmyadmin\\config.inc.php')
-             : 'กดปุ่ม "ติดตั้ง phpMyAdmin" ที่หน้า Control Panel');
+             : 'ไปที่ Dashboard → เครื่องมือ แล้วกด "ติดตั้ง phpMyAdmin"');
     $sa = is_file("$www/sqlite-admin/index.php");
     $add($g, 'SQLite Admin', $sa ? 'ok' : 'info', $sa ? 'พร้อมใช้ที่ /sqlite-admin/' : 'ไม่พบโฟลเดอร์ www\\sqlite-admin', $sa ? '' : 'คัดลอกจากแพ็กเกจ FlashServer เดิม');
 

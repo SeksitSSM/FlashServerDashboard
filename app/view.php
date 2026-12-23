@@ -119,6 +119,7 @@ function fs_layout(string $active, string $title, string $sub, array $crumbs, st
         ['services', '/services', 'ตรวจสอบ Service', 'server', $issueCount ? fs_badge((string)$issueCount, 'danger') : fs_badge('พร้อม', 'success')],
         ['progress', '/progress', 'ความคืบหน้า', 'trend', ''],
         ['connections', '/connections', 'การเชื่อมต่อ / Key', 'plug', ''],
+        ['tools', '/tools', 'เครื่องมือ / ติดตั้ง', 'tool', ''],
         ['update', '/update', 'อัปเดต Dashboard', 'download', ''],
     ];
 
@@ -165,7 +166,7 @@ function fs_layout(string $active, string $title, string $sub, array $crumbs, st
       <div class="sp"></div>
       <a class="top-link" href="<?= fs_h($_SERVER['REQUEST_URI'] ?? '/') ?>" title="โหลดข้อมูลใหม่"><?= fs_icon('refresh') ?><span>รีเฟรช</span></a>
       <button class="icon-btn" data-act="theme" title="สลับโหมดสว่าง/มืด"><?= fs_icon('moon') ?></button>
-      <a class="top-link btn-stop" href="<?= fs_h(fs_control_url()) ?>" target="_blank" rel="noopener" title="เปิดหน้า Control Panel เพื่อเริ่ม/หยุด Service"><?= fs_icon('power') ?><span>Control Panel</span></a>
+      <a class="top-link btn-stop" href="/tools" title="ติดตั้ง MariaDB/phpMyAdmin, เริ่ม/หยุด Service, ปิดโปรแกรม"><?= fs_icon('power') ?><span>เครื่องมือ</span></a>
     </header>
 
     <section class="content-header">
