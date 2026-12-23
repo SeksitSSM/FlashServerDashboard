@@ -1,10 +1,10 @@
 {
     "name": "FlashServer Dashboard",
-    "version": "2.2.0",
+    "version": "2.2.1",
     "released": "2026-12-23",
     "min_launcher": "1.7.0",
     "repo": "SeksitSSM/FlashServerDashboard",
-    "notes": "FlashServer v1.7: ติดตั้ง MariaDB/phpMyAdmin/Add-on จากหน้า เครื่องมือ, ฟอนต์ Noto Sans Thai ในตัว",
+    "notes": "v1.7.1: หน้าเครื่องมือแสดงปุ่มติดตั้ง MariaDB และ Add-on Supabase/Firebase เสมอ",
     "files": [
         {
             "path": "app/connections.php",
@@ -28,8 +28,8 @@
         },
         {
             "path": "app/tools.php",
-            "sha256": "21a8fc2b577fda6c9cb1660cf3665a128ed7faebf918e89e49e1946db0295d10",
-            "size": 10787
+            "sha256": "937e500bd319f386978d4776fcbcabf79d4e0db4c912957c4551fdaaf88a5cd0",
+            "size": 12635
         },
         {
             "path": "app/update.php",

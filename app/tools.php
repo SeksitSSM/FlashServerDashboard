@@ -6,6 +6,27 @@
 
 declare(strict_types=1);
 
+/** Add-on มาตรฐาน 2 ตัว แสดงเสมอ (ไม่ต้องรอ GitHub) · รายการอื่นที่เพิ่มใน manifest จะโหลดมาต่อท้ายด้วย JS */
+function fs_tools_addons(): array
+{
+    return [
+        'supabase' => ['Supabase', 'ตัวอย่างโปรเจกต์เชื่อม Supabase (REST) + เปิด pdo_pgsql สำหรับต่อ PostgreSQL ตรง', 'www/addon-supabase'],
+        'firebase' => ['Firebase', 'ตัวอย่างโปรเจกต์เชื่อม Firebase (Web SDK + Realtime Database REST)', 'www/addon-firebase'],
+    ];
+}
+
+function fs_tools_addon_rows(): string
+{
+    $out = '';
+    foreach (fs_tools_addons() as $id => [$title, $desc, $target]) {
+        $inst = is_file(fs_paths()['base'] . '/' . $target . '/index.php');
+        $out .= '<div class="ad-row" data-addon-row="' . fs_h($id) . '"><div><b>' . fs_h($title) . '</b>' . ($inst ? ' ' . fs_badge('ติดตั้งแล้ว', 'success') : '')
+            . '<div class="muted">' . fs_h($desc) . ($inst ? ' · เปิดที่ <a href="/' . fs_h(basename($target)) . '/" target="_blank" rel="noopener">/' . fs_h(basename($target)) . '/</a>' : ' · จะติดตั้งที่ ' . fs_h($target)) . '</div></div>'
+            . '<button class="btn ' . ($inst ? 'btn-ghost' : 'btn-primary') . '" data-do="addon" data-addon="' . fs_h($id) . '">' . ($inst ? 'ติดตั้งซ้ำ' : '⬇️ ติดตั้ง') . '</button></div>';
+    }
+    return $out;
+}
+
 function fs_page_tools(): void
 {
     $st = fs_ctl_status();
@@ -31,21 +52,21 @@ function fs_page_tools(): void
         // MariaDB
         . '<div class="c-6"><div class="card card-outline"><div class="card-header"><h3 class="card-title">' . fs_icon('database') . ' MariaDB (MySQL)</h3></div><div class="card-body">'
         . '<p id="db-state" class="muted">กำลังตรวจ…</p>'
-        . '<p style="margin-top:10px"><button class="btn btn-primary" data-do="install" data-component="mariadb" id="db-install" style="display:none">⬇️ ติดตั้ง MariaDB</button> '
+        . '<p style="margin-top:10px"><button class="btn btn-primary" data-do="install" data-component="mariadb" id="db-install">⬇️ ติดตั้ง MariaDB</button> '
         . '<button class="btn btn-primary" data-do="mysql.start" id="db-start" style="display:none">▶️ เริ่ม</button> '
         . '<button class="btn btn-ghost" data-do="mysql.stop" id="db-stop" style="display:none">⏹ หยุด</button></p>'
-        . '<p class="muted" style="margin-top:8px">' . ($win ? 'ดาวน์โหลดประมาณ 80 MB ครั้งเดียว เก็บไว้ในแฟลชไดรฟ์ (runtime\\mariadb) — ไม่จำเป็นถ้าใช้ SQLite' : 'บน Linux/macOS ติดตั้ง mariadb-server ด้วยตัวจัดการแพ็กเกจของระบบ — ถ้ารันอยู่แล้ว FlashServer จะใช้ตัวนั้น') . '</p>'
+        . '<p class="muted" style="margin-top:8px">' . ($win ? 'ดาวน์โหลดประมาณ 80 MB ครั้งเดียว เก็บไว้ในแฟลชไดรฟ์ (runtime\\mariadb) — ไม่จำเป็นถ้าใช้ SQLite' : 'ปุ่มติดตั้งอัตโนมัติรองรับ Windows · บน Linux/macOS ให้ติดตั้ง mariadb-server ด้วยตัวจัดการแพ็กเกจของระบบ (เช่น <code>apt install mariadb-server</code> / <code>brew install mariadb</code>) — ถ้ารันอยู่แล้ว FlashServer จะใช้ตัวนั้น') . '</p>'
         . '</div></div>'
         // phpMyAdmin
         . '<div class="card card-outline"><div class="card-header"><h3 class="card-title">' . fs_icon('tool') . ' phpMyAdmin</h3></div><div class="card-body">'
         . '<p id="pma-state" class="muted">กำลังตรวจ…</p>'
-        . '<p style="margin-top:10px"><button class="btn btn-primary" data-do="install" data-component="phpmyadmin" id="pma-install" style="display:none">⬇️ ติดตั้ง phpMyAdmin</button> '
+        . '<p style="margin-top:10px"><button class="btn btn-primary" data-do="install" data-component="phpmyadmin" id="pma-install">⬇️ ติดตั้ง phpMyAdmin</button> '
         . '<a class="btn btn-primary" id="pma-open" href="/phpmyadmin/" target="_blank" rel="noopener" style="display:none">เปิด phpMyAdmin</a></p>'
         . '<p class="muted" style="margin-top:8px">ต้องเริ่ม MariaDB ก่อนจึงจะเข้าใช้งานได้ (ผู้ใช้ root ไม่มีรหัสผ่าน)</p>'
         . '</div></div></div></div>'
         // Add-on
         . '<div class="card card-outline"><div class="card-header"><h3 class="card-title">' . fs_icon('plug') . ' Add-on (ตัวอย่างโค้ดเชื่อมต่อ Supabase / Firebase)</h3></div><div class="card-body">'
-        . '<div id="addons" class="muted">กำลังโหลดรายการจาก GitHub…</div></div></div>'
+        . '<div id="addons">' . fs_tools_addon_rows() . '</div><div id="addons-extra" class="muted"></div></div></div>'
         . <<<'JS'
 <style>.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--text);cursor:pointer;border-radius:6px;padding:6px 12px;font:inherit}.muted{color:var(--muted)}.btn:disabled{opacity:.55;cursor:not-allowed}.ad-row{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.ad-row:last-child{border:0}</style>
 <script>
@@ -70,9 +91,8 @@ document.addEventListener('click',function(ev){
 });
 function render(st){
   var m=st.mysql||{},p=st.phpmyadmin||{};
-  var win=<?WIN?>;
-  $('db-state').textContent=m.running?('ทำงานอยู่ที่ 127.0.0.1:'+m.port+' · ผู้ใช้ root ไม่มีรหัสผ่าน'):(m.installed?'ติดตั้งแล้ว — ยังไม่ทำงาน':'ยังไม่ได้ติดตั้ง');
-  $('db-install').style.display=(!m.installed&&win)?'':'none';
+    $('db-state').textContent=m.running?('ทำงานอยู่ที่ 127.0.0.1:'+m.port+' · ผู้ใช้ root ไม่มีรหัสผ่าน'):(m.installed?'ติดตั้งแล้ว — ยังไม่ทำงาน':'ยังไม่ได้ติดตั้ง');
+  $('db-install').style.display=m.installed?'none':'';
   $('db-start').style.display=(m.installed&&!m.running)?'':'none';
   $('db-stop').style.display=(m.running&&!m.isSystem)?'':'none';
   $('pma-state').textContent=p.installed?'ติดตั้งแล้ว (www/phpmyadmin)':'ยังไม่ได้ติดตั้ง';
@@ -82,10 +102,10 @@ function render(st){
 function tick(){
   fetch('/api/ctl/status').then(function(r){return r.json()}).then(function(j){
     var st=j.status;
-    if(!st){setTimeout(tick,1500);return;}
+    if(!st){document.querySelectorAll('[data-do]').forEach(function(x){x.disabled=true;x.title='ต้องเปิด FlashServer ค้างไว้';});setTimeout(tick,1500);return;}
     render(st);
     var pr=st.progress||{},b=pr.status==='downloading'||pr.status==='extracting'||pr.status==='working';
-    document.querySelectorAll('[data-do]').forEach(function(x){if(x.getAttribute('data-do')!=='shutdown')x.disabled=b;});
+    document.querySelectorAll('[data-do]').forEach(function(x){x.disabled=b;x.title='';});
     $('t-prog').style.display=b?'':'none';$('t-bar').style.width=(pr.percent||0)+'%';
     if(b){show('c-info',pr.message||'กำลังทำงาน…');}
     else if(sent&&(pr.status==='done'||pr.status==='error')&&JSON.stringify(pr)!==base){
@@ -97,23 +117,23 @@ function tick(){
   }).catch(function(){ if(wasDown){setTimeout(function(){location.reload();},1500);} setTimeout(tick,1500);});
 }
 function loadAddons(){
+  var known={supabase:1,firebase:1};
   fetch('/api/ctl/addons').then(function(r){return r.json()}).then(function(j){
-    var box=$('addons');box.textContent='';
-    if(!j.ok){box.textContent='โหลดรายการไม่ได้: '+(j.error||'')+' (ต้องต่ออินเทอร์เน็ต)';return;}
-    if(!j.addons.length){box.textContent='ยังไม่มี Add-on';return;}
+    var box=$('addons-extra');box.textContent='';
+    if(!j.ok){box.textContent='โหลดรายการ Add-on เพิ่มเติมจาก GitHub ไม่ได้ (ต้องต่ออินเทอร์เน็ต) — Supabase และ Firebase ติดตั้งได้ตามปกติเมื่อออนไลน์';return;}
     j.addons.forEach(function(a){
+      if(known[a.id])return;
       var row=document.createElement('div');row.className='ad-row';
       var t=document.createElement('div');var h=document.createElement('b');h.textContent=a.title;t.appendChild(h);
       var d=document.createElement('div');d.className='muted';d.textContent=a.description+(a.installed?' · ติดตั้งแล้วที่ '+a.target:'');t.appendChild(d);
       var btn=document.createElement('button');btn.className='btn btn-ghost';btn.setAttribute('data-do','addon');btn.setAttribute('data-addon',a.id);btn.textContent=a.installed?'ติดตั้งซ้ำ':'ติดตั้ง';
       row.appendChild(t);row.appendChild(btn);box.appendChild(row);
     });
-  }).catch(function(){$('addons').textContent='โหลดรายการไม่ได้';});
+  }).catch(function(){});
 }
 tick();loadAddons();
 })();
 </script>
 JS;
-    $body = str_replace('<?WIN?>', $win ? 'true' : 'false', $body);
     fs_layout('tools', 'เครื่องมือ / ติดตั้ง', 'MariaDB · phpMyAdmin · Add-on', ['เครื่องมือ'], $body);
 }
